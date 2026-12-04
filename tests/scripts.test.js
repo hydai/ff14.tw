@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { parseAttrs } = require('./helpers/html-fragment.js');
 const { translationKeySet } = require('./helpers/translation-parsers.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -37,6 +38,25 @@ const ALL_I18N_PAGES = [
     ...listHtmlFiles('tools'),
     'index.html', 'about.html', 'changelog.html', 'copyright.html', '404.html'
 ];
+
+test('每個頁面只使用共用的 I18nManager 實例', () => {
+    const owner = path.join('assets', 'js', 'i18n', 'i18n-manager.js');
+    for (const file of [...SCRIPT_FILES, ...ALL_I18N_PAGES]) {
+        const instances = [...read(file).matchAll(/\bnew\s+(?:window\s*\.\s*)?I18nManager\s*\(/g)];
+        assert.equal(instances.length, file === owner ? 1 : 0, file);
+    }
+});
+
+test('另開分頁的連結都有 noopener 與 noreferrer', () => {
+    for (const file of ALL_I18N_PAGES) {
+        for (const [tag] of read(file).matchAll(/<a\b[^>]*>/gi)) {
+            const attributes = parseAttrs(tag);
+            if (attributes.target?.toLowerCase() !== '_blank') continue;
+            const rel = (attributes.rel ?? '').toLowerCase().split(/\s+/);
+            assert.ok(rel.includes('noopener') && rel.includes('noreferrer'), `${file}: ${tag}`);
+        }
+    }
+});
 
 test('assets 與 tools 底下的 .js 不得使用 innerHTML／outerHTML／insertAdjacentHTML', () => {
     assert.ok(SCRIPT_FILES.length >= 20, `清單不應該是空的（目前 ${SCRIPT_FILES.length} 個）`);

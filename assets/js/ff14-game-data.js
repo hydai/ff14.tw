@@ -23,7 +23,7 @@
     /**
      * 職業，照官方順序（Lodestone 職業頁的順序）。
      * - role：分組，tank、healer、melee、ranged、magic、crafting、gathering
-     * - names：三種介面語言的官方名稱。zh 照 TERMINOLOGY.md（生產與採集職業、Beastmaster 不在裡面：
+     * - names：三種介面語言的官方名稱。zh 照 data/terminology.json（生產與採集職業、Beastmaster 不在裡面：
      *   Beastmaster 沒有官方中文名，顯示原文），en、ja 是 Lodestone 職業頁上的字
      * - icon：assets/images/se/FFXIVJobIcons/ 底下的路徑（工具頁在前面加 ../../）；Beastmaster 沒有圖示，是 null
      * - limited：等級上限不是 100 的限定職業，不標滿級

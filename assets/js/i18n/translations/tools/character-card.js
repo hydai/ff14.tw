@@ -4,7 +4,7 @@
  * {n}、{max} 是字數計數的數字（char_card_count）；{day}、{slot} 是時段勾選框名稱裡的日子與時段（char_card_hours_cell）；
  * {job}、{level} 是預覽圖說明裡的主職與等級，{parts} 是已經填了的幾段（名字、伺服器、主職）用 char_card_preview_sep 接起來的字
  * （char_card_preview_label）：沒填的部分不寫，所以不是一個留空格的樣板，一個都沒填時用 char_card_preview_empty。
- * 遊戲用語（大國防聯軍、部隊、職能、喜歡的內容、在找什麼）照 TERMINOLOGY.md 與官方名稱；職業的名稱在 assets/js/ff14-game-data.js（三語都有）。
+ * 遊戲用語（大國防聯軍、部隊、職能、喜歡的內容、在找什麼）照 data/terminology.json 與官方名稱；職業的名稱在 assets/js/ff14-game-data.js（三語都有）。
  * char_card_style_* 是「樣式」分頁最上面的風格單選：char_card_style_label 是群組的名稱，char_card_style_a／_b／_c 是名片、海報、資訊卡三個選項的名稱，
  * char_card_style_a_hint／_b_hint／_c_hint 是每個選項下面的一行說明（用 aria-describedby 接在各自的單選上）。
  * char_card_not_drawn 是部隊名稱、大國防聯軍、聯絡方式、在找什麼四個欄位底下的說明：海報風格不會把它們畫在卡片上（欄位照樣能填、也會記住），

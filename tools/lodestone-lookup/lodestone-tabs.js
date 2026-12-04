@@ -37,7 +37,7 @@ class LodestoneTabs {
         crafting: ['lodestone_role_crafting', '生產'],
         gathering: ['lodestone_role_gathering', '採集']
     });
-    // 裝備的部位（Worker 的 Slot），照遊戲裡的順序；臉部（Facewear）不列：TERMINOLOGY.md 沒有它的官方名稱
+    // 裝備的部位（Worker 的 Slot），照遊戲裡的順序；臉部（Facewear）不列：data/terminology.json 沒有它的官方名稱
     static SLOTS = Object.freeze([
         ['MainHand', 'lodestone_equip_mainhand', '主手'],
         ['OffHand', 'lodestone_equip_offhand', '副手'],
