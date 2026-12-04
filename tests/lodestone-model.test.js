@@ -42,7 +42,7 @@ const isDeeplyFrozen = (value) => Object.isFrozen(value) &&
 
 // ---------- 職業表（官方順序）----------
 // [職業鍵, 分組, 繁中官方名稱, 英文官方名稱, 日文官方名稱]
-// 繁中照 TERMINOLOGY.md；刻木匠到捕魚人與 Beastmaster 不在 TERMINOLOGY.md 裡（Beastmaster 沒有官方中文名，顯示原文）。
+// 繁中照 data/terminology.json；刻木匠到捕魚人與 Beastmaster 不在 data/terminology.json 裡（Beastmaster 沒有官方中文名，顯示原文）。
 // 英文與日文是 Lodestone 職業頁上的字（Beastmaster 的日文是頁面上的「魔獣使い」）
 const JOB_TABLE = [
     ['Paladin', 'tank', '騎士', 'Paladin', 'ナイト'],
@@ -143,23 +143,7 @@ function classJobsAnswer(levels = {}, shown = {}) {
 const groupsOf = (classJobs, lang = 'zh') => plain(jobGroups(classJobs, lang));
 const jobsOf = (groups) => Object.fromEntries(groups.flatMap((group) => group.jobs.map((job) => [job.key, job])));
 
-// ---------- TERMINOLOGY.md ----------
-// 以 ## 標題分區（### 底下的列算進它上面的 ##），每一列是一個陣列；表頭與分隔線不算
-function terminologyTables() {
-    const sections = new Map();
-    let rows = null;
-    for (const line of fs.readFileSync(path.join(ROOT, 'TERMINOLOGY.md'), 'utf8').split('\n')) {
-        if (line.startsWith('## ')) {
-            rows = [];
-            sections.set(line.slice(3).trim(), rows);
-        } else if (rows && line.startsWith('|')) {
-            const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
-            if (!cells.every((cell) => /^-+$/.test(cell)) && cells[0] !== '英文') rows.push(cells);
-        }
-    }
-    return sections;
-}
-const terminology = terminologyTables();
+const terminology = require('../data/terminology.json');
 
 // ---------- 原文 → 官方中文 ----------
 // [種類, 原文, 官方中文]：英文與日文的原文都要認得（Lodestone 角色頁與部隊頁會依 dc 送出英文或日文）。
@@ -214,27 +198,25 @@ test('LODESTONE_JOBS：官方順序的 34 個職業，分成七組，名稱是�
     assert.equal(new Set(LODESTONE_JOBS.map((job) => job.key)).size, 34, '職業鍵不重複');
 });
 
-test('LODESTONE_JOBS：繁中與英文名稱照 TERMINOLOGY.md，大國防聯軍與副本類型的用語也照它', () => {
-    const jobs = terminology.get('職業相關');
-    assert.equal(jobs.length, 22, 'TERMINOLOGY.md 的職業表有 22 列（解析沒有壞）');
-    for (const [english, chinese] of jobs) {
-        const job = LODESTONE_JOBS.find((candidate) => candidate.key === english.replace(/ /g, ''));
-        assert.ok(job, `${english} 不在 LODESTONE_JOBS 裡`);
-        assert.equal(job.names.zh, chinese, `${english} 的繁中名稱`);
-        assert.equal(job.names.en, english, `${english} 的英文名稱`);
+test('LODESTONE_JOBS：繁中與英文名稱照 data/terminology.json，大國防聯軍與副本類型的用語也照它', () => {
+    assert.equal(terminology.jobs.length, 22);
+    for (const { en, zh } of terminology.jobs) {
+        const job = LODESTONE_JOBS.find((candidate) => candidate.key === en.replace(/ /g, ''));
+        assert.ok(job, `${en} 不在 LODESTONE_JOBS 裡`);
+        assert.equal(job.names.zh, zh, `${en} 的繁中名稱`);
+        assert.equal(job.names.en, en, `${en} 的英文名稱`);
     }
     // 英文名稱就是職業鍵在大小寫交界處加一個空白（DarkKnight → Dark Knight），所有職業都一樣
     for (const job of LODESTONE_JOBS) assert.equal(job.names.en, job.key.replace(/([a-z])([A-Z])/g, '$1 $2'), job.key);
 
     // 用語：大國防聯軍的名稱與總部所在的開始城市，副本類型的名稱
-    const companies = terminology.get('大國防聯軍 (Grand Company)');
-    assert.equal(companies.length, 3);
+    assert.equal(terminology.grandCompanies.length, 3);
     const headquarters = { Maelstrom: 'Limsa Lominsa', 'Order of the Twin Adder': 'Gridania', 'Immortal Flames': "Ul'dah" };
-    for (const [english, chinese, city] of companies) {
-        assert.equal(term('grandCompany', english, 'zh'), chinese, english);
-        assert.equal(term('town', headquarters[english], 'zh'), city, headquarters[english]);
+    for (const { en, zh, headquartersZh } of terminology.grandCompanies) {
+        assert.equal(term('grandCompany', en, 'zh'), zh, en);
+        assert.equal(term('town', headquarters[en], 'zh'), headquartersZh, headquarters[en]);
     }
-    const duties = new Map(terminology.get('副本類型'));
+    const duties = new Map(terminology.duties.map(({ en, zh }) => [en, zh]));
     assert.equal(term('focus', 'Dungeons', 'zh'), duties.get('Dungeon'));
     assert.equal(term('focus', 'Trials', 'zh'), duties.get('Trial'));
     assert.equal(term('focus', 'Raids', 'zh'), duties.get('Raid'));

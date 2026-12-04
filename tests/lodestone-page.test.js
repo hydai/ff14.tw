@@ -2395,7 +2395,7 @@ const declarations = (selector, source = CSS) => [...source.matchAll(/([^{}]+)\{
     .join('\n');
 // 色碼與顏色的名稱（同 tests/design-system.test.js 的 token-clean 檢查）
 const COLOR_LITERAL = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|(?<![\w-])(white|black|red|green|blue|gray|grey|orange|yellow|purple|pink|brown|gold|silver|navy|teal|cyan|magenta|lime|maroon|olive|aqua|fuchsia|crimson|salmon|khaki|indigo|violet|beige|ivory|tan)(?![\w-])/i;
-// 舊用語 → 官方用語（TERMINOLOGY.md）。只檢查中文：日文的官方職業名（白魔道士、召喚士…）本來就是這幾個字
+// 舊用語 → 官方用語（data/terminology.json）。只檢查中文：日文的官方職業名（白魔道士、召喚士…）本來就是這幾個字
 const OLD_TERMS = [
     [/公會(?!令)/u, '「公會」要寫「部隊」（Guildhest 的官方名稱「公會令」照樣可以用）'],
     [/大國防軍/u, '「大國防軍」要寫「大國防聯軍」'],

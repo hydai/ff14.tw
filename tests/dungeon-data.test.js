@@ -7,12 +7,34 @@ const { parseAttrs, sliceElementById } = require('./helpers/html-fragment.js');
 const ROOT = path.resolve(__dirname, '..');
 const raw = fs.readFileSync(path.join(ROOT, 'data/dungeons.json'), 'utf8');
 const { metadata, dungeons } = JSON.parse(raw);
+const { template } = require('../tools/dungeon-database/data-template.json');
 
 // 顯示中：資料檔用 visible: false 藏起來，沒寫或 true 都是顯示
 const visible = dungeons.filter((dungeon) => dungeon.visible !== false);
 const hidden = dungeons.filter((dungeon) => dungeon.visible === false);
 
 const label = (dungeon) => `${dungeon.id} ${dungeon.name}`;
+
+test('副本資料與新增範例使用相同欄位格式，資料的 ID 不重複', () => {
+    assert.equal(new Set(dungeons.map(({ id }) => id)).size, dungeons.length);
+    for (const dungeon of [...dungeons, template]) {
+        const context = label(dungeon);
+        for (const key of ['id', 'level']) {
+            assert.ok(Number.isSafeInteger(dungeon[key]) && dungeon[key] > 0, `${context}: ${key}`);
+        }
+        for (const key of ['name', 'tombstoneReward', 'mechanics', 'description']) {
+            assert.equal(typeof dungeon[key], 'string', `${context}: ${key}`);
+        }
+        for (const key of ['shortCode', 'image']) {
+            assert.ok(dungeon[key] == null || typeof dungeon[key] === 'string', `${context}: ${key}`);
+        }
+        assert.ok(Object.hasOwn(metadata.categories, dungeon.type), `${context}: ${dungeon.type}`);
+        assert.ok(Object.hasOwn(metadata.expansions, dungeon.expansion), `${context}: ${dungeon.expansion}`);
+        assert.ok(Array.isArray(dungeon.specialDrops) && dungeon.specialDrops.every((drop) => typeof drop === 'string'),
+            `${context}: specialDrops`);
+        assert.ok(dungeon.visible === undefined || typeof dungeon.visible === 'boolean', `${context}: visible`);
+    }
+});
 
 const countBy = (list, field) => list.reduce((counts, item) => {
     counts[item[field]] = (counts[item[field]] || 0) + 1;

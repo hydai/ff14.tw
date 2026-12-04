@@ -1,25 +1,30 @@
 # 寶圖房間 API
 
-Cloudflare Worker + 每房間 SQLite Durable Object。安全與部署／遷移說明見 [SECURITY.md](SECURITY.md)。
+## 本機開發
 
-支援 Node.js 22.13 以上的 22.x，或 Node.js 24 以上；建議使用 Node.js 24，並以 `npm ci` 安裝 lockfile 中的依賴。測試直接使用 `node:sqlite`，Node.js 22.13 起才不需要 `--experimental-sqlite` 旗標。CI 同時驗證最低支援版本 22.13.0 與 Node.js 24。
+在 `api/` 使用 Node.js 24 安裝依賴，再啟動本機 Worker。
 
-## Cloudflare Workers Builds 設定
+```sh
+npm ci
+npm run dev
+```
 
-在 Worker 的 **Settings > Build** 設定以下欄位；這些設定儲存在 Cloudflare，修改儲存庫不會自動更新。
+Worker 在 `localhost:8787`。靜態網站從專案根目錄以 HTTP 開在 `localhost:8000` 或 `localhost:8080`。用 `npm test` 跑 API 回歸測試。
+
+## 部署與遷移
+
+Cloudflare Workers 的 **Settings > Build** 需要設定以下值。這些值儲存在 Cloudflare 帳戶。
 
 | 欄位 | 值 |
 | --- | --- |
 | Root directory | `api` |
-| Build command | 留空（無額外建置步驟） |
+| Build command | 留空 |
 | Deploy command | `npm run deploy` |
 | Non-production branch deploy command | `npm run check:deploy` |
 
-正式分支使用 `wrangler deploy --env production`，會發布 Worker 並套用待執行的 Durable Object migration。其他分支只對 development／production 做 bundle 與設定 dry-run，不發布版本或套用 migration；回歸測試由 GitHub Actions 執行。
+協調前端與 Worker 的切換。新版 API 要求私密成員憑證，舊前端的寫入會遭拒絕。首次套用 `v1-treasure-room-sqlite` 時用 `npm run deploy`。尚未套用的 Durable Object migration 會讓 `wrangler versions upload` 回傳錯誤 10211。兩個環境的 dry-run 只驗證本機 bundle 與設定。
 
-若建置在 `npx wrangler versions upload` 回報 **10211**，代表這次版本包含尚未套用的 Durable Object migration。Cloudflare [要求以 `wrangler deploy` 套用這類 migration](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/with-durable-objects/#durable-object-class-lifecycle-changes)。請更新上述對應分支的命令後重跑建置；正式 migration 會在正式分支部署時套用，保留 `wrangler.toml` 中的 migration 記錄。
-
-Workers Builds 預設對非正式分支執行 `versions upload`；含 Durable Object 的 Worker 也不會產生 Preview URL，詳見 [Cloudflare 建置設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#non-production-branch-deploy-command)。單加 `--env production` 只能消除環境選擇警告，無法解決 migration 錯誤。
+舊 KV 隊伍維持唯讀直到原有 TTL 到期。玩家可保存寶圖並建立新隊伍。遷移期間請保留 `TREASURE_ROOMS` binding；待舊資料到期後再移除回退路徑。
 
 ## API 契約
 

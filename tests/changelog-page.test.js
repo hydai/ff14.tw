@@ -220,6 +220,8 @@ test('日期由新到舊，而且落在所屬月份', () => {
         const datetime = time.getAttribute('datetime');
         const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datetime);
         assert.ok(parts !== null, `${version} 的 datetime「${datetime}」不是 YYYY-MM-DD`);
+        const date = new Date(`${datetime}T00:00:00Z`);
+        assert.ok(Number.isFinite(date.valueOf()) && date.toISOString().startsWith(datetime), `${version} 的日期 ${datetime} 不存在`);
         const [year, month, day] = parts.slice(1).map(Number);
         assert.equal(time.textContent.trim(), `${month}月${day}日`, `${version} 的日期文字（月和日不補零）`);
         assert.ok(datetime <= previous, `${version}（${datetime}）排在 ${previous} 後面，要由新到舊`);

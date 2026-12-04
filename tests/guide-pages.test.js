@@ -507,7 +507,7 @@ test('目錄裡的「撰寫中」：label 放不下時標籤自己換行、標�
     assert.match(body('.toc-link.active .toc-pending'), /background\s*:\s*var\(--color-surface\)/, '目前這一頁的標籤要用不透明的底色');
 });
 
-// ---------- 用語（TERMINOLOGY.md）----------
+// ---------- 用語（data/terminology.json）----------
 // 繁中服的官方用語：Free Company 是「部隊」，Guildhest 是「公會令」，世界叫「艾歐澤亞」，主屬性 Dexterity 是「靈巧」。
 // 「公會」只能出現在「公會令」裡面。changelog.html 的舊條目是歷史，不檢查；Lodestone 查詢裡的「公會」這次不動，也不在範圍內。
 const HOME_TRANSLATIONS = 'assets/js/i18n/translations/index.js';

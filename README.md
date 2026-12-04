@@ -15,7 +15,7 @@
 ## 🛠️ 已實作工具
 
 ### 副本資料庫 (`dungeon-database/`)
-- 803 個副本 (2.x - 7.x，362 個可見項目)
+- 收錄 2.x 至 7.x 的副本
 - 精簡列表，不放圖：一列一個副本，寫名稱、類型、版本和等級，版本由新到舊；先列 30 個，「顯示更多」每次再加 30 個
 - 點一列就在原地展開名稱、簡介、機制、掉落物與獎勵（名稱可以選取複製），可以同時展開好幾列；換搜尋、篩選或語言之後，展開的列照舊
 - 搜尋名稱、簡介、機制或掉落物（不分大小寫）；名稱以外命中的欄位直接寫在那一列上（掉落物、機制、簡介各一行，命中的字標出來），掉落物有好幾項符合時只列第一項並寫還有幾項也符合；列表上方寫共幾個或找到幾個
@@ -138,217 +138,28 @@
 - 提醒有自己的地區和天氣：換地區或打開別人的分享連結都不會取消，答案卡顯示的不是它的目標時，上方用一行寫出提醒中的是哪個
 - 瀏覽器封鎖網站資料時，頁面照常運作（選擇與提醒記不住，這次打開期間提醒照樣會響）
 
-## 🏗️ 技術架構
+## 本機開發
 
-### 開發環境
+網站透過 GitHub Pages 部署至 [ff14.tw](https://ff14.tw)。請從專案根目錄啟動本機伺服器，然後開啟 http://localhost:8000。
 
-由於部分工具需要載入 JSON 資料檔案，受瀏覽器 CORS 限制影響，**建議使用本地伺服器**進行開發：
-
-```bash
-# 推薦：使用本地伺服器
-python3 -m http.server
-# 或
-npx serve .
-
-# 瀏覽器訪問
-http://localhost:8000
+```sh
+python3 -m http.server 8000
 ```
 
-**需要本地伺服器的工具：**
-- 副本資料庫 (`dungeon-database/`) - 載入 `/data/dungeons.json`
-- 寶圖搜尋器 (`treasure-map-finder/`) - 載入 `/data/aetherytes.json`、`/data/treasure-maps.json`、`/data/zones.json`
-- Lodestone 角色查詢 (`lodestone-lookup/`) - 使用 logstone API
-- 特殊採集時間管理器 (`timed-gathering/`) - 載入 `/data/timed-gathering.json`
-- 巨集轉換器 (`macro-converter/`) - 載入 `/data/macro-mappings.json`
-- 陸行鳥染色計算器 (`chocobo-color/`) - 載入 `/data/chocobo-colors.json`
-- 角色卡產生器 (`character-card/`) - 不載入資料檔，但用 `file://` 直接開時，卡片上的職業圖示會讓瀏覽器不讓 canvas 轉成圖：預覽照常，下載、分享、複製圖片會失敗
+使用 Node.js 24 執行回歸測試。Worker 測試使用本機連接埠。
 
-**可直接開啟的工具：**
-- 仙人微彩計算機
-- Wondrous Tails 預測器
-- 宗長計算機
-- 檢舉模板產生器
-- 天氣預報
-- 攻略資料（8 個頁面都不載入資料檔）
-
-**分享預覽與主畫面圖示：** 由 `node scripts/share-preview.mjs pages`／`images` 產生（`images` 要本機的 Chrome 與網路），改了頁面標題、說明或新增工具後重跑。
-
-### 測試與協作 API
-
-使用 Node 24，在專案根目錄執行：
-
-```bash
+```sh
 npm --prefix api ci
 node --test
 ```
 
-測試涵蓋 UI／資料契約、非同步競爭與真實 Miniflare/workerd 的 SQLite Durable Object；需允許本機連接埠。GitHub Actions 會在 push／Pull Request 執行相同測試及 Worker 環境 dry-run。
+更新分享預覽時，執行 `node scripts/share-preview.mjs pages` 與 `node scripts/share-preview.mjs images`。產生圖片需要 Chrome 與網路。
 
-寶圖協作另開一個終端執行 `npm --prefix api run dev`（本機 API 為 `localhost:8787`），靜態頁面使用 `localhost:8000` 或 `8080`。部署與舊隊伍過渡方式見 [API 文件](api/README.md)。
+寶圖協作 API 的本機設定、部署與遷移見 [API 文件](api/README.md)。
 
-### 專案結構
-```
-ff14.tw/
-├── .gitignore              # Git 忽略規則
-├── CNAME                   # GitHub Pages 自訂網域
-├── LICENSE
-├── TERMINOLOGY.md          # FF14 繁中服官方用語對照
-├── index.html              # 主頁
-├── about.html              # 關於頁面
-├── changelog.html          # 修改紀錄頁面
-├── copyright.html          # 版權聲明頁
-├── 404.html                # 404 頁（GitHub Pages 對不存在的網址顯示它）
-├── manifest.webmanifest    # 網站的主畫面設定（每個工具目錄也各有一個）
-├── api/                    # Cloudflare Workers API（寶圖隊伍協作，含自己的 package.json / wrangler.toml）
-│   └── treasure-room-worker.js
-├── data/                   # 資料檔案
-│   ├── dungeons.json       # 副本資料庫 (803 筆)
-│   ├── treasure-maps.json  # 寶圖座標資料 (227 筆)
-│   ├── macro-mappings.json # 巨集轉換器對照表
-│   ├── timed-gathering.json # 特殊採集點資料
-│   ├── chocobo-colors.json # 陸行鳥毛色配方資料
-│   ├── zones.json          # 地區定義與元資料
-│   ├── aetherytes.json     # 傳送點資料
-│   ├── zone-translations.json # 地區名稱翻譯 (zh/en/ja)
-│   └── ff14-gp.csv         # GP 值參考資料
-├── assets/                 # 共用資源
-│   ├── css/
-│   │   ├── tokens.css      # 設計 token（顏色／字級／間距／陰影唯一來源）
-│   │   ├── common.css      # 全域樣式（含漢堡選單）
-│   │   ├── pages.css       # 關於／版權聲明／404 頁面專用樣式
-│   │   ├── tools-common.css    # 工具共用樣式（@import 匯入 buttons/cards/forms/tags）
-│   │   ├── changelog.css   # 修改紀錄頁面專用樣式
-│   │   └── components/     # UI 元件
-│   │       ├── buttons.css
-│   │       ├── cards.css
-│   │       ├── forms.css
-│   │       ├── tags.css
-│   │       └── language-switcher.css
-│   ├── js/
-│   │   ├── common.js       # 共用函式庫（含漢堡選單、FF14Utils）
-│   │   ├── security-utils.js # 安全工具（XSS 防護）
-│   │   ├── modal-manager.js  # 對話框管理
-│   │   ├── reminder-scheduler.js # 提醒排程（頁內提示、提示音、系統通知；天氣預報與特殊採集時間管理器的「提醒我」使用）
-│   │   ├── cell-popover.js # 格子旁的小選單（不是對話框；仙人微彩、宗長計算機使用）
-│   │   ├── ff14-game-data.js # 共用的遊戲資料：職業、國際服與繁中服的伺服器（角色卡產生器、Lodestone 角色查詢使用）
-│   │   ├── changelog.js    # 修改紀錄頁腳本（收合列的「N 條」與網址 # 展開）
-│   │   ├── home.js         # 首頁腳本（最近使用）
-│   │   ├── not-found.js    # 404 頁腳本（工具清單）
-│   │   ├── components/     # 動態載入元件
-│   │   │   ├── tools-registry.js   # 工具登錄表（全站工具清單的唯一來源）
-│   │   │   ├── nav-template.js     # 導航列模板
-│   │   │   ├── footer-template.js  # 頁尾模板
-│   │   │   └── layout-loader.js    # 佈局載入器
-│   │   └── i18n/           # 國際化系統
-│   │       ├── i18n-manager.js
-│   │       └── translations/
-│   │           ├── common.js
-│   │           └── tools/  # 各工具翻譯檔（report-generator 尚無）
-│   └── images/             # 圖片資源
-│       ├── ff14tw.ico      # 網站 favicon
-│       ├── ff14tw-logo.png # logo 原檔（1024×1024，預覽圖與主畫面圖示都從它產生）
-│       ├── og/             # 21 張分享預覽圖（由 scripts/share-preview.mjs 產生）
-│       ├── icons/          # 4 張主畫面圖示（同上）
-│       ├── se/             # Square Enix 官方素材
-│       │   └── FFXIVJobIcons/  # FF14 職業圖示 (45個)
-│       ├── tools/          # 工具用圖片（目前只有副本圖片的說明檔，頁面不顯示副本圖片）
-│       └── ui/             # 介面小圖示
-├── scripts/                # 開發用腳本（不隨網站部署）
-│   ├── generate-macro-mappings.py
-│   ├── add-design-links.mjs
-│   ├── remove-dark-mode-links.mjs
-│   ├── replace-noscript-nav.mjs
-│   ├── share-preview.mjs   # 分享預覽與主畫面圖示的產生腳本（pages、images 兩個指令）
-│   └── share-preview/      # 它的模組與預覽圖範本 card.html
-├── tests/                  # 73 份 node --test 測試（下列為部分範例）
-│   ├── character-card-paint.test.js    # 角色卡三種風格共用的畫圖小工具
-│   ├── character-card-style-a.test.js  # 角色卡風格「名片」
-│   ├── character-card-style-c.test.js  # 角色卡風格「資訊卡」
-│   ├── design-system.test.js
-│   ├── docs.test.js
-│   ├── gathering-materials.test.js
-│   ├── gathering-reminders.test.js
-│   ├── helpers/            # 測試輔助模組（不是測試檔）
-│   │   ├── cactpot-page.js         # 仙人微彩頁的頁面替身
-│   │   ├── canvas-recorder.js      # 記錄呼叫的 2D context 替身（node 裡沒有 canvas；角色卡的測試使用）
-│   │   ├── card-drawing.js         # 角色卡畫圖測試共用的輔助（載入畫圖腳本、範例資料、讀畫圖記錄）
-│   │   ├── card-page.js            # 角色卡產生器頁的頁面替身
-│   │   ├── chocobo-page.js         # 陸行鳥染色計算器頁的頁面替身
-│   │   ├── dungeon-page.js         # 副本資料庫頁的頁面替身
-│   │   ├── gathering-page.js       # 採集頁的頁面替身
-│   │   ├── hollows-page.js         # 宗長計算機頁的頁面替身
-│   │   ├── notification-stubs.js   # Notification／AudioContext 替身
-│   │   └── wondrous-page.js        # 天書奇談頁的頁面替身
-│   ├── modal-manager-stack.test.js
-│   ├── pages.test.js
-│   ├── scripts.test.js
-│   ├── timed-gathering-eorzea-time.test.js
-│   ├── timed-gathering-page.test.js
-│   └── timed-gathering-search.test.js
-└── tools/                  # 工具目錄
-    ├── character-card/     # 角色卡產生器
-    │   ├── index.html
-    │   ├── card-state.js       # 欄位、字數上限、預設值與記住（localStorage），不碰 DOM
-    │   ├── card-layout.js      # 版面計算（名字縮放、折行、膠囊排列、截圖填滿與拖曳縮放）
-    │   ├── card-paint.js       # 三種風格共用的畫圖小工具（字、膠囊、圖示、預設背景、照片框…），不碰 DOM
-    │   ├── card-style-a.js     # 風格「名片」的顏色、版面與畫法
-    │   ├── card-style-b.js     # 風格「海報」的顏色、版面與畫法
-    │   ├── card-style-c.js     # 風格「資訊卡」的顏色、版面與畫法
-    │   ├── card-renderer.js    # 照 model.style 交給那一種風格把卡片畫在 canvas 上，並列出要載入的字型
-    │   ├── card-image.js       # 角色圖縮小成 JPEG 與讀回、名片的模糊背景小圖
-    │   ├── card-export.js      # 下載、分享、複製與內建瀏覽器偵測
-    │   ├── script.js           # 頁面：表單、風格、預覽、分頁、上傳與拖曳、位置滑桿、輸出
-    │   └── style.css
-    ├── chocobo-color/      # 陸行鳥染色計算器
-    ├── dungeon-database/   # 副本資料庫
-    ├── faux-hollows-foxes/ # 宗長計算機
-    ├── guide/              # 攻略資料
-    ├── lodestone-lookup/   # Lodestone 角色查詢
-    ├── macro-converter/    # 巨集轉換器
-    ├── mini-cactpot/       # 仙人微彩計算機
-    ├── report-generator/   # 檢舉模板產生器
-    ├── timed-gathering/    # 特殊採集時間管理器
-    ├── treasure-map-finder/# 寶圖搜尋器
-    ├── weather-forecast/   # 天氣預報
-    └── wondrous-tails/     # Wondrous Tails 預測器
-```
+## 貢獻
 
-### 架構
-- 動態載入 header/footer 元件（JavaScript 模組化）
-- 簡潔導航列（含工具名稱顯示）
-- CSS 自訂屬性
-- `FF14Utils` 全域物件
-- Class-based JavaScript
-- 響應式設計
-- 國際化支援（I18nManager）
-- 共用元件系統 (`/assets/css/components/`)
-- 佈局元件系統 (`/assets/js/components/`)
-  - 按鈕元件 (`buttons.css`)
-  - 卡片元件 (`cards.css`)
-  - 表單元件 (`forms.css`)
-  - 標籤/徽章元件 (`tags.css`)
-  - 語言切換器 (`language-switcher.css`)
-  - 載入狀態與訊息元件 (`tools-common.css`)
-
-## 🚀 部署
-
-本專案透過 GitHub Pages 自動部署至 [ff14.tw](https://ff14.tw)
-
-## 🤝 貢獻指南
-
-1. Fork 本專案
-2. 建立功能分支：`git checkout -b feature/new-tool`
-3. 提交變更：`git commit -m 'feat: add new tool'`
-4. 推送到分支：`git push origin feature/new-tool`
-5. 建立 Pull Request
-
-### 開發規範
-- 繁體中文/台灣用語
-- ES6+ class-based JavaScript
-- 響應式設計
-- FF14 官方配色
-- 優先使用共用元件，避免重複定義樣式
-- 新工具必須引入 `tools-common.css`
+歡迎從 fork 建立分支並開啟 Pull Request。
 
 ## 📄 版權聲明
 

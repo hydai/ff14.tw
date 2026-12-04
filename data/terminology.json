@@ -1,0 +1,64 @@
+{
+    "grandCompanies": [
+        {"en": "Maelstrom", "zh": "黑渦團", "headquartersZh": "利姆薩·羅敏薩"},
+        {"en": "Order of the Twin Adder", "zh": "雙蛇黨", "headquartersZh": "格里達尼亞"},
+        {"en": "Immortal Flames", "zh": "不滅隊", "headquartersZh": "烏爾達哈"}
+    ],
+    "systems": [
+        {"en": "F.A.T.E.", "zh": "F.A.T.E.", "note": "Full Active Time Event，繁中服直接使用英文縮寫"},
+        {"en": "Duty Finder", "zh": "任務搜尋器"},
+        {"en": "Party Finder", "zh": "招募板"},
+        {"en": "Free Company (FC)", "zh": "部隊"},
+        {"en": "Linkshell", "zh": "通訊貝"},
+        {"en": "Retainer", "zh": "雇員"},
+        {"en": "Chocobo Stable", "zh": "陸行鳥廄", "note": "非「陸行鳥房」"},
+        {"en": "Dexterity", "zh": "靈巧", "note": "主屬性；非「敏捷」"},
+        {"en": "Eorzea", "zh": "艾歐澤亞", "note": "非「艾歐乍亞」"}
+    ],
+    "jobs": [
+        {"en": "Paladin", "zh": "騎士"},
+        {"en": "Warrior", "zh": "戰士"},
+        {"en": "Dark Knight", "zh": "暗黑騎士"},
+        {"en": "Gunbreaker", "zh": "絕槍戰士"},
+        {"en": "White Mage", "zh": "白魔法師"},
+        {"en": "Scholar", "zh": "學者"},
+        {"en": "Astrologian", "zh": "占星術士"},
+        {"en": "Sage", "zh": "賢者"},
+        {"en": "Monk", "zh": "武僧"},
+        {"en": "Dragoon", "zh": "龍騎士"},
+        {"en": "Ninja", "zh": "忍者"},
+        {"en": "Samurai", "zh": "武士"},
+        {"en": "Reaper", "zh": "鐮刀客"},
+        {"en": "Viper", "zh": "蝮蛇劍士"},
+        {"en": "Bard", "zh": "吟遊詩人"},
+        {"en": "Machinist", "zh": "機工士"},
+        {"en": "Dancer", "zh": "舞者"},
+        {"en": "Black Mage", "zh": "黑魔法師"},
+        {"en": "Summoner", "zh": "召喚師"},
+        {"en": "Red Mage", "zh": "赤魔法師"},
+        {"en": "Pictomancer", "zh": "繪靈法師"},
+        {"en": "Blue Mage", "zh": "青魔法師"}
+    ],
+    "duties": [
+        {"en": "Dungeon", "zh": "迷宮"},
+        {"en": "Trial", "zh": "討伐殲滅戰"},
+        {"en": "Raid", "zh": "大型任務"},
+        {"en": "Alliance Raid", "zh": "聯盟任務"},
+        {"en": "Ultimate", "zh": "絕境戰"},
+        {"en": "Unreal", "zh": "幻巧戰"},
+        {"en": "Guildhest", "zh": "公會令"}
+    ],
+    "zones": [
+        {"en": "Coerthas Western Highlands", "zh": "庫爾札斯西部高地", "ja": "クルザス西部高地"},
+        {"en": "The Dravanian Forelands", "zh": "德拉瓦尼亞山麓地", "ja": "高地ドラヴァニア"},
+        {"en": "The Churning Mists", "zh": "德拉瓦尼亞雲海", "ja": "ドラヴァニア雲海"},
+        {"en": "The Sea of Clouds", "zh": "阿巴拉提亞雲海", "ja": "アバラシア雲海"}
+    ],
+    "abbreviations": [
+        {"key": "MT", "en": "Main Tank", "zh": "主坦"},
+        {"key": "ST/OT", "en": "Sub Tank / Off Tank", "zh": "副坦"},
+        {"key": "H1/H2", "en": "Healer 1/2", "zh": "治療 1/2"},
+        {"key": "D1-D4", "en": "DPS 1-4", "zh": "輸出 1-4"},
+        {"key": "LB", "en": "Limit Break", "zh": "極限技"}
+    ]
+}

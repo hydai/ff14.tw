@@ -3248,7 +3248,7 @@ test('矮的橫向畫面（寬 560～768、高 500 以下）：預覽卡片的�
     // 上限 = 畫面高度 − 上下各一個 sticky 的邊距（--space-4，同兩欄版面 .preview-pane 的 top）− 卡片以外的高度：版型按鈕一排（--control-sm）、
     // 下載、分享、複製兩排（--control-md），加上它們之間的三個間距（--space-2：.preview-pane 的 gap 與按鈕列的 gap）。
     // 用畫面高度算，所以量過的三個大小（568×320、667×375、740×360）整欄都放得進畫面（Chrome 量過：568×320 直版的卡片 152px、整欄 288px，加上邊距在 320 以內）。
-    // 已知的例外（見 CLAUDE.md 的已知限制）：英文介面寬 560～566px 時「橫版／直版」兩顆按鈕換行，LINE 的提示顯示時也多一段，整欄比算出來的高，下載鈕還看得到
+    // 已知的例外：英文介面寬 560～566px 時「橫版／直版」兩顆按鈕換行，LINE 的提示顯示時也多一段，整欄比算出來的高，下載鈕還看得到
     const shortLandscapeCss = mediaBody(SHORT_LANDSCAPE_MEDIA);
     assert.match(declarations('.preview-canvas', shortLandscapeCss), /max-height:\s*calc\(100vh - var\(--space-4\) \* 2 - var\(--space-2\) \* 3 - var\(--control-sm\) - var\(--control-md\) \* 2\);/);
     // 按鈕兩排的前提：英文、日文的按鈕字比較長，欄窄到 200px 時三顆要三排，所以左右內距收到 --space-3（同手機版面固定在最下方的那一列）
@@ -3321,7 +3321,7 @@ test('翻譯：三語的鍵一樣，每個鍵的 {參數} 三語一樣，index.h
         assert.equal(values[lang].get('char_card_header'), translationValues('assets/js/i18n/translations/common.js', lang).get('tool_character_card_title'));
     }
 
-    // 遊戲用語：三語照 TERMINOLOGY.md 與計畫的對照表
+    // 遊戲用語：三語照 data/terminology.json 與計畫的對照表
     const expected = {
         zh: { like_msq: '主線劇情', like_savage: '零式', like_deep_dungeon: '深層迷宮', looking_static: '固定隊', day_weekend: '假日', slot_late_night: '深夜', gc_twin_adder: '雙蛇黨', role_magic: '法系', role_limited: '限定' },
         en: { like_msq: 'Main Scenario', like_savage: 'Savage', like_deep_dungeon: 'Deep Dungeons', looking_static: 'Static', day_weekend: 'Weekends', slot_late_night: 'Late night', gc_twin_adder: 'Order of the Twin Adder', role_magic: 'Magical Ranged DPS', role_limited: 'Limited' },
